@@ -217,3 +217,12 @@ Mọi thao tác phát triển, bảo trì và thực thi các script trong thư 
   3. Các công cụ đóng gói và đồng bộ (`pack_middle_sync.sh`, `rsync`) **bắt buộc dùng `--exclude="*_old*"`** để không đóng gói nhầm dữ liệu backup cũ vào bản phân phối.
   4. Script phát hiện và cảnh báo nếu người dùng đang vô tình thực thi trong một thư mục backup (kiểm tra trong `config.sh`).
 
+### 4.9. Quy trình Deploy từ xa qua Deploy API (`scripts/deploy_api.sh`)
+* Trong môi trường Antigravity / CI có sẵn biến môi trường `API_DEPLOY_URL` và Network Secret `DEPLOY_API_TOKEN`, sử dụng script [`scripts/deploy_api.sh`](scripts/deploy_api.sh) để kiểm tra trạng thái hoặc chạy deploy từ bất kỳ phiên làm việc nào mà không cần SSH:
+  * Kiểm tra trạng thái: `./scripts/deploy_api.sh --status`
+  * Chạy deploy website `phatphap`: `./scripts/deploy_api.sh`
+* **Nguyên tắc bắt buộc:**
+  1. Trong dự án này **chỉ** deploy cho `site_id=phatphap` (mặc định của `scripts/deploy_api.sh`).
+  2. **Tuyệt đối không** in, log hoặc xuất giá trị của biến `DEPLOY_API_TOKEN`.
+
+

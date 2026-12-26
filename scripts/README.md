@@ -158,7 +158,24 @@ Tất cả các script trong hệ thống đều tự động nạp cấu hình 
 
 ---
 
-### 2.7. `rebuild_buhd_summaries.py` & `rebuild_karma_books.py` — Tiện ích xử lý dữ liệu
+### 2.7. `deploy_api.sh` — Deploy & Kiểm tra trạng thái từ xa qua Deploy API
+* **Vị trí:** [`scripts/deploy_api.sh`](file:///var/www/html/phatphap/scripts/deploy_api.sh)
+* **Mục đích:** Gọi API triển khai từ xa (`deploy_action.php`) bằng biến môi trường `API_DEPLOY_URL` và `DEPLOY_API_TOKEN` (cấu hình trong Antigravity Network Secrets / shell environment), không phụ thuộc SSH. Mặc định chỉ chạy cho `site_id=phatphap`.
+* **Lệnh chạy:**
+  ```bash
+  # Kiểm tra trạng thái server & lần deploy gần nhất:
+  ./scripts/deploy_api.sh --status
+
+  # Chạy deploy (stream) cho phatphap:
+  ./scripts/deploy_api.sh
+
+  # Chỉ định site khác hoặc override URL nếu cần:
+  ./scripts/deploy_api.sh --site=phatphap --url="https://qts-home.duckdns.org/dpl/"
+  ```
+
+---
+
+### 2.8. `rebuild_buhd_summaries.py` & `rebuild_karma_books.py` — Tiện ích xử lý dữ liệu
 * **`rebuild_buhd_summaries.py`**: Tự động đọc nội dung 7 tập Báo Ứng Hiện Đời trong `12-doc-sach/`, sinh tóm tắt chuẩn xác bản chất nhân quả và cập nhật vào các file YAML `01-bao-ung-hien-doi-tuyen-tap.yaml` đến `08-bao-ung-hien-doi-tap-7.yaml`.
 * **`rebuild_karma_books.py`**: Chuẩn hóa văn bản, ghép nối các chữ rơi đầu dòng (drop-caps), chuyển đổi số chú thích inline thành số mũ unicode (`¹`, `²`) và đưa phần giải nghĩa xuống chân bài viết.
 * **Lệnh chạy:**
