@@ -4791,4 +4791,84 @@
             }
         });
     }
+
+    // Floating TOC helpers for VideoList & VideoTimeline
+    window.tmToggleVidFloatToc = function (ftocId, forceState) {
+        var wrap = document.getElementById(ftocId);
+        if (!wrap) return;
+        var nextOpen = typeof forceState === "boolean" ? forceState : !wrap.classList.contains("is-open");
+        // Close any other open floating TOCs first
+        var allOpen = document.querySelectorAll(".tm-vid-float-toc.is-open");
+        for (var i = 0; i < allOpen.length; i++) {
+            if (allOpen[i] !== wrap) {
+                allOpen[i].classList.remove("is-open");
+                var b0 = allOpen[i].querySelector(".tm-vid-float-toc-btn");
+                if (b0) b0.setAttribute("aria-expanded", "false");
+            }
+        }
+        wrap.classList.toggle("is-open", nextOpen);
+        var btn = wrap.querySelector(".tm-vid-float-toc-btn");
+        if (btn) btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+        if (nextOpen) {
+            var inp = wrap.querySelector(".tm-vid-float-toc-search");
+            if (inp) {
+                setTimeout(function () { try { inp.focus(); } catch (e) {} }, 40);
+            }
+        }
+    };
+
+    window.tmFilterVidFloatToc = function (ftocId, query) {
+        var wrap = document.getElementById(ftocId);
+        if (!wrap) return;
+        var q = (query || "").trim().toLowerCase();
+        var items = wrap.querySelectorAll(".tm-vid-float-toc-item");
+        for (var i = 0; i < items.length; i++) {
+            var hay = items[i].getAttribute("data-search") || "";
+            items[i].style.display = (!q || hay.indexOf(q) !== -1) ? "" : "none";
+        }
+    };
+
+    window.tmJumpVidFloatToc = function (linkEl, uid, targetId, mode) {
+        var ftoc = linkEl ? linkEl.closest(".tm-vid-float-toc") : null;
+        if (ftoc) {
+            window.tmToggleVidFloatToc(ftoc.id, false);
+        }
+        var card = document.getElementById(targetId);
+        if (!card) return true;
+        if (card.style.display === "none") {
+            if (mode === "chronicle" && window.tmSelectChronicleEra) {
+                var btnAllC = document.querySelector("#" + uid + " .tm-chronicle-era-pill[data-era='all']");
+                if (btnAllC) window.tmSelectChronicleEra(uid, "all", btnAllC);
+            } else if (window.tmSelectVideoTopic) {
+                var btnAllV = document.querySelector("#" + uid + " .tm-vidlist-pill[data-topic='all']");
+                if (btnAllV) window.tmSelectVideoTopic(uid, "all", btnAllV);
+            }
+        }
+        setTimeout(function () {
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+            card.classList.add("tm-vid-jump-highlight");
+            setTimeout(function () {
+                card.classList.remove("tm-vid-jump-highlight");
+            }, 1600);
+        }, 30);
+        return false;
+    };
+
+    document.addEventListener("click", function (e) {
+        var openTocs = document.querySelectorAll(".tm-vid-float-toc.is-open");
+        for (var i = 0; i < openTocs.length; i++) {
+            if (!openTocs[i].contains(e.target)) {
+                window.tmToggleVidFloatToc(openTocs[i].id, false);
+            }
+        }
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            var openTocs = document.querySelectorAll(".tm-vid-float-toc.is-open");
+            for (var i = 0; i < openTocs.length; i++) {
+                window.tmToggleVidFloatToc(openTocs[i].id, false);
+            }
+        }
+    });
 })();

@@ -2035,7 +2035,41 @@ class mediaplayer extends Plugin
                    . '</article>';
         }
 
+        $floatTocHtml = '';
+        if ($total >= 2) {
+            $ftocItems = '';
+            foreach ($items as $i => $st) {
+                $num       = $st['id'] ?? ($i + 1);
+                $rawTitle  = (string)($st['title'] ?? ('Câu chuyện ' . $num));
+                $title     = htmlspecialchars($rawTitle, ENT_QUOTES, 'UTF-8');
+                $dur       = htmlspecialchars(trim((string)($st['duration'] ?? '')), ENT_QUOTES, 'UTF-8');
+                $targetId  = 'tap-' . htmlspecialchars((string)$num, ENT_QUOTES, 'UTF-8');
+                $searchStr = htmlspecialchars(mb_strtolower($rawTitle . ' tap ' . $num, 'UTF-8') . ' ' . $this->stripAccentsForSearch($rawTitle), ENT_QUOTES, 'UTF-8');
+                $ftocItems .= '<a class="tm-vid-float-toc-item" href="#' . $targetId . '" data-search="' . $searchStr . '" onclick="return window.tmJumpVidFloatToc(this, \'' . $uid . '\', \'' . $targetId . '\', \'list\')">'
+                            . '<span class="tm-vid-toc-num">Tập ' . htmlspecialchars((string)$num, ENT_QUOTES, 'UTF-8') . '</span>'
+                            . '<span class="tm-vid-toc-title">' . $title . '</span>'
+                            . ($dur !== '' ? '<span class="tm-vid-toc-dur">' . $dur . '</span>' : '')
+                            . '</a>';
+            }
+            $floatTocHtml = '<div class="tm-vid-float-toc" id="' . $uid . '_ftoc">'
+                          . '  <div class="tm-vid-float-toc-panel" role="dialog" aria-label="Mục lục các câu chuyện">'
+                          . '    <div class="tm-vid-float-toc-head">'
+                          . '      <span>📑 Mục Lục (' . $total . ' tập)</span>'
+                          . '      <button type="button" class="tm-vid-float-toc-close" onclick="window.tmToggleVidFloatToc(\'' . $uid . '_ftoc\', false)" aria-label="Đóng mục lục">✕</button>'
+                          . '    </div>'
+                          . '    <div class="tm-vid-float-toc-search-wrap">'
+                          . '      <input type="search" class="tm-vid-float-toc-search" placeholder="🔍 Tìm nhanh tập..." oninput="window.tmFilterVidFloatToc(\'' . $uid . '_ftoc\', this.value)" />'
+                          . '    </div>'
+                          . '    <div class="tm-vid-float-toc-list">' . $ftocItems . '</div>'
+                          . '  </div>'
+                          . '  <button type="button" class="tm-vid-float-toc-btn" onclick="window.tmToggleVidFloatToc(\'' . $uid . '_ftoc\')" aria-expanded="false" title="Mở mục lục chuyển nhanh câu chuyện">'
+                          . '    <span>📑</span> <span>Mục lục (' . $total . ')</span>'
+                          . '  </button>'
+                          . '</div>';
+        }
+
         $html .= '  </div>'
+               . $floatTocHtml
                . '</div>';
 
         return $html;
@@ -2230,7 +2264,42 @@ class mediaplayer extends Plugin
                    . '    </article>';
         }
 
+        $floatTocHtml = '';
+        if ($total >= 2) {
+            $ftocItems = '';
+            foreach ($items as $i => $ep) {
+                $epNum     = $ep['episode'] ?? ($ep['id'] ?? ($i + 1));
+                $epLabel   = htmlspecialchars((string)($ep['chapter_label'] ?? ('Tập ' . $epNum)), ENT_QUOTES, 'UTF-8');
+                $rawTitle  = (string)($ep['title'] ?? ('Tập ' . $epNum));
+                $title     = htmlspecialchars($rawTitle, ENT_QUOTES, 'UTF-8');
+                $dur       = htmlspecialchars(trim((string)($ep['duration'] ?? '')), ENT_QUOTES, 'UTF-8');
+                $targetId  = 'tap-' . htmlspecialchars((string)$epNum, ENT_QUOTES, 'UTF-8');
+                $searchStr = htmlspecialchars(mb_strtolower($epLabel . ' ' . $rawTitle, 'UTF-8') . ' ' . $this->stripAccentsForSearch($rawTitle), ENT_QUOTES, 'UTF-8');
+                $ftocItems .= '<a class="tm-vid-float-toc-item" href="#' . $targetId . '" data-search="' . $searchStr . '" onclick="return window.tmJumpVidFloatToc(this, \'' . $uid . '\', \'' . $targetId . '\', \'chronicle\')">'
+                            . '<span class="tm-vid-toc-num">' . $epLabel . '</span>'
+                            . '<span class="tm-vid-toc-title">' . $title . '</span>'
+                            . ($dur !== '' ? '<span class="tm-vid-toc-dur">' . $dur . '</span>' : '')
+                            . '</a>';
+            }
+            $floatTocHtml = '<div class="tm-vid-float-toc" id="' . $uid . '_ftoc">'
+                          . '  <div class="tm-vid-float-toc-panel" role="dialog" aria-label="Mục lục các tập phim">'
+                          . '    <div class="tm-vid-float-toc-head">'
+                          . '      <span>📑 Mục Lục (' . $total . ' tập)</span>'
+                          . '      <button type="button" class="tm-vid-float-toc-close" onclick="window.tmToggleVidFloatToc(\'' . $uid . '_ftoc\', false)" aria-label="Đóng mục lục">✕</button>'
+                          . '    </div>'
+                          . '    <div class="tm-vid-float-toc-search-wrap">'
+                          . '      <input type="search" class="tm-vid-float-toc-search" placeholder="🔍 Tìm nhanh tập..." oninput="window.tmFilterVidFloatToc(\'' . $uid . '_ftoc\', this.value)" />'
+                          . '    </div>'
+                          . '    <div class="tm-vid-float-toc-list">' . $ftocItems . '</div>'
+                          . '  </div>'
+                          . '  <button type="button" class="tm-vid-float-toc-btn" onclick="window.tmToggleVidFloatToc(\'' . $uid . '_ftoc\')" aria-expanded="false" title="Mở mục lục chuyển nhanh tập phim">'
+                          . '    <span>📑</span> <span>Mục lục (' . $total . ')</span>'
+                          . '  </button>'
+                          . '</div>';
+        }
+
         $html .= '  </div>'
+               . $floatTocHtml
                . '</div>';
 
         return $html;
